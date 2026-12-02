@@ -39,7 +39,7 @@ jobs:
       id-token: write       # OIDC for build provenance attestations
       attestations: write   # Build provenance attestations
     # yamllint disable-line rule:line-length
-    uses: lfreleng-actions/python-workflows/.github/workflows/build-test-release.yaml@78f5740d307c8ccaa57673e13d4ec4ad619a34e3  # v0.8.3
+    uses: lfreleng-actions/python-workflows/.github/workflows/build-test-release.yaml@3e3a7110d3b488affb496f886806f1bec0b4eeb9  # v0.8.4
 
   test-pypi:
     name: 'Test PyPI Publishing'
