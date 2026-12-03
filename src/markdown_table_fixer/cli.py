@@ -135,6 +135,7 @@ def lint(
         help="Path to scan for markdown files",
         exists=True,
     ),
+    *,
     output_format: OutputFormat = typer.Option(
         OutputFormat.TEXT,
         "--format",
@@ -262,6 +263,7 @@ def github(
         ...,
         help="GitHub organization name/URL or PR URL (e.g., https://github.com/org or https://github.com/owner/repo/pull/123)",
     ),
+    *,
     token: str | None = typer.Option(
         None,
         "--token",
@@ -478,6 +480,7 @@ def github(
 async def _fix_single_pr(
     pr_url: str,
     token: str,
+    *,
     sync_strategy: str = "none",
     conflict_strategy: str = "fail",
     dry_run: bool = False,
@@ -849,6 +852,7 @@ def _print_scan_summary(
 async def _scan_organization(
     org: str,
     token: str,
+    *,
     sync_strategy: str = "none",
     conflict_strategy: str = "fail",
     dry_run: bool = False,

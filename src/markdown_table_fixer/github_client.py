@@ -218,6 +218,7 @@ class GitHubClient:
         owner: str,
         repo: str,
         path: str,
+        *,
         content: str,
         message: str,
         branch: str,
@@ -267,6 +268,7 @@ class GitHubClient:
         branch: str,
         files: list[dict[str, str]],
         message: str,
+        *,
         author_name: str | None = None,
         author_email: str | None = None,
     ) -> dict[str, Any]:
