@@ -169,7 +169,8 @@ class PRFixer:
                         and "line_length" in md013_config
                     ):
                         line_length = md013_config["line_length"]
-                        if isinstance(line_length, int):
+                        # bool is an int subclass, but ``true`` is not a length
+                        if type(line_length) is int:
                             self.logger.debug(
                                 f"Found markdownlint config in {config_file}: MD013 line_length={line_length}"
                             )

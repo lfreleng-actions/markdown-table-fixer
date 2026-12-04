@@ -407,7 +407,6 @@ def test_md013_with_bom_in_json(tmp_path: Path, test_file: Path) -> None:
 
 
 @pytest.mark.parametrize("value", ["true", "false"])
-@pytest.mark.xfail(strict=True)
 def test_md013_boolean_line_length_is_not_a_length(
     tmp_path: Path, test_file: Path, value: str
 ) -> None:
@@ -422,7 +421,6 @@ def test_md013_boolean_line_length_is_not_a_length(
 
 
 @pytest.mark.parametrize("value", ["true", "false"])
-@pytest.mark.xfail(strict=True)
 def test_md013_boolean_line_length_is_not_a_remote_length(value: str) -> None:
     """The PR fixer's remote config lookup also ignores a boolean.
 
