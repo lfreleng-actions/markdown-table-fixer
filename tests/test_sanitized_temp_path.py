@@ -26,19 +26,8 @@ POSIX_ONLY = pytest.mark.skipif(
         ("../../etc/passwd", "_etc_passwd"),
         ("/abs/a.md", "_abs_a.md"),
         pytest.param("///abs/a.md", "_abs_a.md", marks=POSIX_ONLY),
-        pytest.param(
-            "//abs/a.md",
-            "_abs_a.md",
-            marks=[
-                POSIX_ONLY,
-                pytest.mark.xfail(strict=True, raises=FileNotFoundError),
-            ],
-        ),
-        pytest.param(
-            "//",
-            "_markdown_table_fixer.tmp",
-            marks=pytest.mark.xfail(strict=True, raises=OSError),
-        ),
+        pytest.param("//abs/a.md", "_abs_a.md", marks=POSIX_ONLY),
+        ("//", "_markdown_table_fixer.tmp"),
     ],
 )
 def test_temp_path_stays_in_temp_dir(filename: str, suffix: str) -> None:

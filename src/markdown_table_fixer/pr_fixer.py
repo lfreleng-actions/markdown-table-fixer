@@ -38,10 +38,12 @@ def _sanitized_temp_path(filename: str) -> Path:
     temp dir) as well as symlink and cross-run collision attacks on an
     otherwise predictable shared path.
     """
+    path = Path(filename)
+    # POSIX keeps a leading "//" as the anchor, so drop the anchor itself
     parts = [
         part
-        for part in Path(filename).parts
-        if part not in ("", "/", "\\", "..", ".")
+        for part in path.parts
+        if part not in ("", "/", "\\", "..", ".", path.anchor)
     ]
     safe_name = "_".join(parts) or "markdown_table_fixer.tmp"
     with tempfile.NamedTemporaryFile(
