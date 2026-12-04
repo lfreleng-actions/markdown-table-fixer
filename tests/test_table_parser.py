@@ -215,7 +215,6 @@ UNDECODABLE = pytest.mark.parametrize(
 
 
 @UNDECODABLE
-@pytest.mark.xfail(strict=True, raises=UnicodeDecodeError)
 def test_parse_file_undecodable_raises_table_parse_error(
     tmp_path: Path, content: bytes
 ) -> None:
@@ -228,7 +227,6 @@ def test_parse_file_undecodable_raises_table_parse_error(
 
 
 @UNDECODABLE
-@pytest.mark.xfail(strict=True, raises=UnicodeDecodeError)
 def test_process_file_records_undecodable_file(
     tmp_path: Path, content: bytes
 ) -> None:
