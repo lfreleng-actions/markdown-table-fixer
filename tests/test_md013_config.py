@@ -3,10 +3,15 @@
 
 """Test MD013 config checking functionality."""
 
+import asyncio
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 
+from markdown_table_fixer.cli import _detect_max_line_length
+from markdown_table_fixer.exceptions import FileAccessError
+from markdown_table_fixer.pr_fixer import PRFixer
 from markdown_table_fixer.table_fixer import FileFixer
 
 
@@ -399,3 +404,56 @@ def test_md013_with_bom_in_json(tmp_path: Path, test_file: Path) -> None:
     fixer = FileFixer(test_file)
     # JSON parsing will fail due to BOM, falls back to default (enabled)
     assert fixer._md013_enabled is True
+
+
+@pytest.mark.parametrize("value", ["true", "false"])
+@pytest.mark.xfail(strict=True)
+def test_md013_boolean_line_length_is_not_a_length(
+    tmp_path: Path, test_file: Path, value: str
+) -> None:
+    """A JSON boolean is not a line length, though bool subclasses int."""
+    config_file = tmp_path / ".markdownlint.json"
+    config_file.write_text(f'{{"MD013": {{"line_length": {value}}}}}')
+
+    assert type(FileFixer(test_file).max_line_length) is int
+    assert FileFixer(test_file).max_line_length == 80
+    assert type(_detect_max_line_length(tmp_path)) is int
+    assert _detect_max_line_length(tmp_path) == 80
+
+
+@pytest.mark.parametrize("value", ["true", "false"])
+@pytest.mark.xfail(strict=True)
+def test_md013_boolean_line_length_is_not_a_remote_length(value: str) -> None:
+    """The PR fixer's remote config lookup also ignores a boolean.
+
+    Its result goes to ``FileFixer`` as an explicit ``max_line_length``,
+    which skips the local lookup, so a boolean here would reach the fix.
+    """
+    config = f'{{"MD013": {{"line_length": {value}}}}}'
+
+    async def get_file_content(
+        _owner: str, _repo: str, path: str, _ref: str
+    ) -> str:
+        if path == ".markdownlint.json":
+            return config
+        raise FileAccessError(path)
+
+    client = MagicMock()
+    client.get_file_content = get_file_content
+    result = asyncio.run(
+        PRFixer(client)._get_markdownlint_max_line_length("o", "r", "b")
+    )
+
+    assert type(result) is int
+    assert result == 80
+
+
+def test_md013_zero_line_length_is_kept(
+    tmp_path: Path, test_file: Path
+) -> None:
+    """An integer line length, even zero, is still read as configured."""
+    config_file = tmp_path / ".markdownlint.json"
+    config_file.write_text('{"MD013": {"line_length": 0}}')
+
+    assert FileFixer(test_file).max_line_length == 0
+    assert _detect_max_line_length(tmp_path) == 0
