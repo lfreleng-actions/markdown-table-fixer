@@ -13,6 +13,8 @@ if TYPE_CHECKING:
 
 import pytest
 
+from markdown_table_fixer.cli import _process_file
+from markdown_table_fixer.exceptions import TableParseError
 from markdown_table_fixer.models import MarkdownTable
 from markdown_table_fixer.table_parser import (
     MarkdownFileScanner,
@@ -199,3 +201,48 @@ def test_table_line_numbers(temp_markdown_file: Path) -> None:
     # Each row should have its line number
     for row in first_table.rows:
         assert row.line_number > 0
+
+
+UNDECODABLE = pytest.mark.parametrize(
+    "content",
+    [
+        b"| \xff invalid |\n|---|\n",
+        b"| \xed\xa0\x80 surrogate |\n|---|\n",
+        b"| truncated \xc3",
+    ],
+    ids=["invalid-byte", "surrogate", "truncated"],
+)
+
+
+@UNDECODABLE
+def test_parse_file_undecodable_raises_table_parse_error(
+    tmp_path: Path, content: bytes
+) -> None:
+    """A file that is not UTF-8 cannot be read, so parsing refuses it."""
+    file_path = tmp_path / "bad.md"
+    file_path.write_bytes(content)
+
+    with pytest.raises(TableParseError, match="Cannot read file"):
+        TableParser(file_path).parse_file()
+
+
+@UNDECODABLE
+def test_process_file_records_undecodable_file(
+    tmp_path: Path, content: bytes
+) -> None:
+    """Lint records an undecodable file as an error instead of aborting."""
+    file_path = tmp_path / "bad.md"
+    file_path.write_bytes(content)
+
+    result = _process_file(file_path)
+
+    assert result.error is not None
+    assert "Cannot read file" in result.error
+
+
+def test_parse_file_keeps_utf8_bom(tmp_path: Path) -> None:
+    """A UTF-8 file with a byte order mark still parses."""
+    file_path = tmp_path / "bom.md"
+    file_path.write_bytes(b"\xef\xbb\xbf# T\n\n| a |\n|---|\n")
+
+    assert len(TableParser(file_path).parse_file()) == 1

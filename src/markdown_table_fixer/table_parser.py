@@ -44,7 +44,7 @@ class TableParser:
         try:
             with open(self.file_path, encoding="utf-8") as f:
                 lines = f.readlines()
-        except OSError as e:
+        except (OSError, UnicodeDecodeError) as e:
             raise TableParseError(
                 f"Cannot read file {self.file_path}: {e}"
             ) from e

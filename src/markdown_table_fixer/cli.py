@@ -1009,7 +1009,8 @@ def _extract_md013_line_length(config: object) -> int | None:
     md013_config = config.get("MD013")
     if isinstance(md013_config, dict) and "line_length" in md013_config:
         line_length = md013_config["line_length"]
-        if isinstance(line_length, int):
+        # bool is an int subclass, but ``true`` is not a length
+        if type(line_length) is int:
             return line_length
     return None
 

@@ -306,6 +306,34 @@ uv pip install -e ".[dev]"
 pytest
 ```
 
+### Fuzzing
+
+Three [Atheris](https://github.com/google/atheris) harnesses live in
+`tests/fuzz/`. Atheris is not a project dependency, so run them through
+`uv run --with atheris`:
+
+- `tests/fuzz/fuzz_tables.py` parses, validates and fixes table bytes. It
+  checks row and cell shape, kept cell content, column alignment, and
+  that fixing a fixed table changes nothing.
+- `tests/fuzz/fuzz_jsonc.py` strips JSONC comments and reads the MD013
+  `line_length`. It checks that plain JSON comes back unchanged, that
+  planted comments go, and that only a real integer counts as a length.
+- `tests/fuzz/fuzz_names.py` builds temp file names from repository
+  paths and parses organisation names. It checks that the temp file
+  stays in the temp directory (on POSIX), and that only a GitHub
+  hostname turns a value into one segment of its URL path.
+
+```bash
+uv run --with atheris python tests/fuzz/fuzz_tables.py -max_total_time=60
+```
+
+Without a corpus directory, each harness starts from its built-in
+`SEEDS` in a fresh temp directory. Pass a directory to keep the corpus
+between runs, or a file to replay one input, for example a crash file
+the fuzzer wrote. `pytest` replays every seed through the same checks
+without Atheris (`tests/test_fuzz_harnesses.py`), and shows that each
+check fails on a broken input.
+
 ### Running Pre-commit Hooks
 
 ```bash

@@ -38,10 +38,12 @@ def _sanitized_temp_path(filename: str) -> Path:
     temp dir) as well as symlink and cross-run collision attacks on an
     otherwise predictable shared path.
     """
+    path = Path(filename)
+    # POSIX keeps a leading "//" as the anchor, so drop the anchor itself
     parts = [
         part
-        for part in Path(filename).parts
-        if part not in ("", "/", "\\", "..", ".")
+        for part in path.parts
+        if part not in ("", "/", "\\", "..", ".", path.anchor)
     ]
     safe_name = "_".join(parts) or "markdown_table_fixer.tmp"
     with tempfile.NamedTemporaryFile(
@@ -167,7 +169,8 @@ class PRFixer:
                         and "line_length" in md013_config
                     ):
                         line_length = md013_config["line_length"]
-                        if isinstance(line_length, int):
+                        # bool is an int subclass, but ``true`` is not a length
+                        if type(line_length) is int:
                             self.logger.debug(
                                 f"Found markdownlint config in {config_file}: MD013 line_length={line_length}"
                             )
