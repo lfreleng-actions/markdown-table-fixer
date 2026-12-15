@@ -66,12 +66,12 @@ repos:
     hooks:
       - id: mypy
         additional_dependencies:
-          - types-PyYAML>=6.0.12.20250915
-          - tenacity>=9.1.2
-          - typer>=0.20.0
-          - rich>=14.2.0
-          - dependamerge>=0.9.1
-          - httpx[http2]>=0.28.1
+          - types-PyYAML>=6.0.12.20261206
+          - tenacity>=9.2.1
+          - typer>=0.29.3
+          - rich>=15.0.0
+          - dependamerge>=0.19.1
+          - httpx[http2]>=0.29.0
 
   - repo: https://github.com/btford/write-good
     rev: ab66ce10136dfad5146e69e70f82a3efac8842c1 # frozen: v1.0.8
@@ -116,9 +116,9 @@ repos:
     hooks:
       - id: basedpyright
         additional_dependencies:
-          - pytest>=9.0.2
-          - tenacity>=9.1.2
-          - typer>=0.20.0
+          - pytest>=9.2.0
+          - tenacity>=9.2.1
+          - typer>=0.29.3
 
   - repo: https://github.com/lfreleng-actions/gha-workflow-linter
     rev: 7eb688357730fa2b4af178cf1a94fea5bf09a5b6  # frozen: v1.15.0
