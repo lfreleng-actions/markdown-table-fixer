@@ -70,7 +70,7 @@ repos:
           - tenacity>=9.2.1
           - typer>=0.29.3
           - rich>=15.0.0
-          - dependamerge>=0.19.1
+          - dependamerge>=0.21.0
           - httpx[http2]>=0.29.0
 
   - repo: https://github.com/btford/write-good
