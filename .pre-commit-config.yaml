@@ -68,7 +68,7 @@ repos:
     hooks:
       - id: mypy
         additional_dependencies:
-          - types-PyYAML>=6.0.12.20261220
+          - types-PyYAML>=6.0.12.20261223
           - tenacity>=9.2.1
           - typer>=0.29.5
           - rich>=15.0.0
